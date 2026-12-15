@@ -13,7 +13,6 @@
   <canvas id="unity-canvas"></canvas>
 
   <script>
-    // Replace "https://yourdomain.com" with your R2 domain, keeping "/Build" at the end
     var buildUrl = "https://amongusclassic.xyz/Build"; 
 
     var loaderUrl = buildUrl + "/OldCrewWeb.loader.js";
@@ -24,6 +23,7 @@
       companyName: "DefaultCompany",
       productName: "Classic Crew",
       productVersion: "2026.12.10w",
+      autoSyncPersistentDataPath: true,
     };
 
     var script = document.createElement("script");
