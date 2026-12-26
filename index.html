@@ -3,36 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Classic Crew v2026.12.10w</title>
+  <title>Classic Crew</title>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-    #unity-canvas { width: 100%; height: 100%; display: block; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
   </style>
 </head>
 <body>
   <canvas id="unity-canvas"></canvas>
 
   <script>
-    var buildUrl = "https://cdn.amongusclassic.xyz/Build"; 
+    const buildUrl = "https://cdn.amongusclassic.xyz/Build";
+    const versionUrl =
+      "https://raw.githubusercontent.com/auclassic/versioning/main/version";
 
-    var loaderUrl = buildUrl + "/OldCrewWeb.loader.js";
-    var config = {
-      dataUrl: buildUrl + "/OldCrewWeb.data",
-      frameworkUrl: buildUrl + "/OldCrewWeb.framework.js",
-      codeUrl: buildUrl + "/OldCrewWeb.wasm",
-      companyName: "Classic Experiences",
-      productName: "Classic Crew",
-      productVersion: "2026.12.20w",
-      autoSyncPersistentDataPath: true,
-    };
+    async function start() {
+      const response = await fetch(versionUrl, { cache: "no-store" });
 
-    var script = document.createElement("script");
-    script.src = loaderUrl;
-    script.onload = () => {
-      createUnityInstance(document.querySelector("#unity-canvas"), config)
-        .catch((message) => { alert(message); });
-    };
-    document.body.appendChild(script);
+      if (!response.ok) {
+        throw new Error(`Failed to load version: HTTP ${response.status}`);
+      }
+
+      const versionLines = (await response.text())
+        .trim()
+        .split(/\s+/);
+
+      if (versionLines.length !== 3 ||
+          versionLines.some(part => !/^\d+$/.test(part))) {
+        throw new Error("Invalid version file");
+      }
+
+      const version = versionLines.join(".");
+      document.title = `Classic Crew v${version}`;
+
+      const cacheBusted = path =>
+        `${buildUrl}/${path}?v=${encodeURIComponent(version)}`;
+
+      const config = {
+        dataUrl: cacheBusted("OldCrewWeb.data"),
+        frameworkUrl: cacheBusted("OldCrewWeb.framework.js"),
+        codeUrl: cacheBusted("OldCrewWeb.wasm"),
+        companyName: "Classic Experiences",
+        productName: "Classic Crew",
+        productVersion: version,
+        autoSyncPersistentDataPath: true
+      };
+
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = cacheBusted("OldCrewWeb.loader.js");
+        script.onload = resolve;
+        script.onerror = () =>
+          reject(new Error("Failed to load OldCrewWeb.loader.js"));
+        document.body.appendChild(script);
+      });
+
+      await createUnityInstance(
+        document.querySelector("#unity-canvas"),
+        config
+      );
+    }
+
+    start().catch(error => {
+      console.error(error);
+      alert(error.message);
+    });
   </script>
 </body>
 </html>
