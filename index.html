@@ -45,10 +45,11 @@
       }
 
       const version = versionLines.join(".");
+      const assetVersion = "20261228-1";
       document.title = `Classic Crew v${version}`;
 
       const cacheBusted = path =>
-        `${buildUrl}/${path}?v=${encodeURIComponent(version)}`;
+              `${buildUrl}/${path}?v=${encodeURIComponent(assetVersion)}`;
 
       const config = {
         dataUrl: cacheBusted("OldCrewWeb.data"),
