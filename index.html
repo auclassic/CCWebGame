@@ -39,7 +39,7 @@
         .trim()
         .split(/\s+/);
 
-      if (versionLines.length !== 4 ||
+      if (versionLines.length !== 3 ||
           versionLines.some(part => !/^\d+$/.test(part))) {
         throw new Error("Invalid version file");
       }
